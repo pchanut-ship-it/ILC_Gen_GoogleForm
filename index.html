@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Generator for Apps Script</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+        }
+        /* Custom scrollbar for textarea */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(156, 163, 175, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-blue-700 flex items-center justify-center gap-3">
+                <i class="ph ph-clipboard-text text-4xl"></i>
+                Prompt Generator for Google Forms
+            </h1>
+            <p class="text-slate-500 mt-2">เครื่องมือสร้าง Prompt สั่ง AI เขียน Apps Script สร้างฟอร์มอัตโนมัติ</p>
+        </header>
+
+        <div class="flex flex-col md:flex-row gap-2 mb-6 justify-center">
+            <button id="tabBtn1" onclick="switchTab(1)" class="flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-blue-600 text-white shadow-md">
+                <i class="ph ph-file-text text-xl"></i>
+                1. ฟอร์มสำรวจคนเข้าร่วม
+            </button>
+            <button id="tabBtn2" onclick="switchTab(2)" class="flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                <i class="ph ph-check-circle text-xl"></i>
+                2. ฟอร์มประเมินความพึงพอใจ
+            </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Left Side: Input Forms -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 id="formTitle" class="text-xl font-bold mb-4 text-slate-800 border-b pb-2">
+                    ข้อมูลฟอร์มสำรวจการเข้าร่วม
+                </h2>
+
+                <div id="form1Container" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1 text-slate-700">ชื่อโครงการ <span class="text-red-500">*</span></label>
+                        <input type="text" id="projectName1" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="เช่น โครงการอบรมสัมมนาประจำปี">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-1 text-slate-700">รายละเอียดโครงการ (ถ้ามี)</label>
+                        <textarea id="projectDetails1" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none min-h-[80px]" placeholder="คำอธิบายสั้นๆ เกี่ยวกับโครงการ..."></textarea>
+                    </div>
+
+                    <div class="pt-2 border-t mt-4">
+                        <label class="block text-sm font-semibold mb-2 text-slate-700">กลุ่มเป้าหมายผู้เข้าร่วม</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="radio" name="targetGroup" value="1" checked onchange="toggleCustomNames()" class="w-4 h-4 text-blue-600">
+                                <span id="labelGroup1">กลุ่มที่ 1: ทุกคนในสำนักฯ</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="radio" name="targetGroup" value="2" onchange="toggleCustomNames()" class="w-4 h-4 text-blue-600">
+                                <span id="labelGroup2">กลุ่มที่ 2: เฉพาะสายวิชาการ</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="radio" name="targetGroup" value="3" onchange="toggleCustomNames()" class="w-4 h-4 text-blue-600">
+                                <span id="labelGroup3">กลุ่มที่ 3: เฉพาะสายปฏิบัติการ</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="radio" name="targetGroup" value="4" onchange="toggleCustomNames()" class="w-4 h-4 text-blue-600">
+                                <span>กลุ่มที่ 4: กำหนดเอง</span>
+                            </label>
+                        </div>
+                        
+                        <div id="customNamesContainer" class="mt-3 hidden">
+                            <textarea id="customNames" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="พิมพ์รายชื่อ โดยคั่นด้วยการขึ้นบรรทัดใหม่..." rows="5"></textarea>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-blue-50 text-blue-800 rounded-lg text-sm border border-blue-100">
+                            <strong>คำถามที่จะถูกสร้างอัตโนมัติ:</strong><br/>
+                            - ท่านสะดวกเข้าร่วมโครงการหรือไม่?<br/>
+                            - หากไม่สะดวกเข้าร่วม กรุณาระบุเหตุผล
+                        </div>
+                    </div>
+                </div>
+
+                <div id="form2Container" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1 text-slate-700">ชื่อโครงการ <span class="text-red-500">*</span></label>
+                        <input type="text" id="projectName2" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="เช่น โครงการอบรมสัมมนาประจำปี">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-1 text-slate-700">รายละเอียดโครงการ (ถ้ามี)</label>
+                        <textarea id="projectDetails2" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none min-h-[80px]" placeholder="คำอธิบายสั้นๆ เกี่ยวกับโครงการ..."></textarea>
+                    </div>
+
+                    <div class="pt-2 border-t mt-4">
+                        <label class="block text-sm font-semibold mb-2 text-slate-700">รายการที่ต้องการประเมิน</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="checkbox" id="evalSpeaker" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>วิทยากร</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:bg-slate-50">
+                                <input type="checkbox" id="evalVenue" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>สถานที่</span>
+                            </label>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium mb-1 text-slate-600">รายการประเมินเพิ่มเติม (คั่นด้วยเครื่องหมายจุลภาค ,)</label>
+                            <input type="text" id="evalOther" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm" placeholder="เช่น อาหารและเครื่องดื่ม, เอกสารประกอบ">
+                        </div>
+
+                        <div class="mt-4 p-3 bg-emerald-50 text-emerald-800 rounded-lg text-sm border border-emerald-100">
+                            <strong>คำถามที่จะถูกสร้างอัตโนมัติ:</strong><br/>
+                            - คำถามประเมินแบบตาราง (โดย AI จะช่วยคิดข้อย่อยที่เหมาะสมให้หัวข้อละไม่ต่ำกว่า 4 ข้อ)<br/>
+                            - ข้อเสนอแนะต่อโครงการ
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorMsg" class="w-full mt-4 p-3 bg-red-50 text-red-600 rounded-lg text-sm border border-red-200 flex items-center gap-2 hidden">
+                    <i class="ph ph-warning-circle text-lg"></i>
+                    <span id="errorText">ข้อผิดพลาด</span>
+                </div>
+
+                <button id="generateBtn" onclick="generatePrompt()" class="w-full mt-6 py-3 rounded-lg font-bold text-white shadow-md transition-all transform hover:scale-[1.02] bg-blue-600 hover:bg-blue-700">
+                    สร้าง Prompt
+                </button>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl shadow-lg flex flex-col overflow-hidden border border-slate-800">
+                <div class="bg-slate-800 p-4 flex justify-between items-center border-b border-slate-700">
+                    <h2 class="text-white font-semibold flex items-center gap-2">
+                        <i class="ph ph-terminal-window text-slate-400 text-lg"></i>
+                        Prompt สำหรับคัดลอก
+                    </h2>
+                    <button id="copyBtn" onclick="handleCopy()" disabled class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-slate-700 text-slate-500 cursor-not-allowed">
+                        <i class="ph ph-copy" id="copyIcon"></i> 
+                        <span id="copyText">คัดลอก Prompt</span>
+                    </button>
+                </div>
+                
+                <div class="p-4 flex-grow relative h-full min-h-[400px]">
+                    <textarea id="outputPrompt" readonly class="w-full h-full min-h-[400px] bg-transparent text-slate-300 font-mono text-sm resize-none outline-none hidden"></textarea>
+                    
+                    <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-slate-500 space-y-3 pointer-events-none">
+                        <i class="ph ph-clipboard-text text-5xl opacity-30"></i>
+                        <p>กรอกข้อมูลและกด "สร้าง Prompt" เพื่อแสดงผลที่นี่</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-8 bg-amber-50 border border-amber-200 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-amber-800 mb-2 flex items-center gap-2">
+                <i class="ph ph-lightbulb text-xl"></i> วิธีใช้งาน:
+            </h3>
+            <ol class="list-decimal list-inside text-amber-900 space-y-1 text-sm pl-2">
+                <li>เลือกประเภทฟอร์มที่ต้องการสร้าง (สำรวจการเข้าร่วม หรือ ประเมินความพึงพอใจ)</li>
+                <li>กรอกข้อมูลให้ครบถ้วน จากนั้นกด <strong>"สร้าง Prompt"</strong></li>
+                <li>กดปุ่ม <strong>"คัดลอก Prompt"</strong> ที่กล่องสีดำด้านขวา</li>
+                <li>นำ Prompt ที่ได้ไปวางใน AI (เช่น Gemini, ChatGPT, Claude) เพื่อให้ AI เขียน Code Apps Script ให้</li>
+                <li>นำ Code ที่ AI เขียนไปวางในส่วน <strong>Apps Script</strong> ของ Google Drive/Google Form แล้วกด <strong>Run</strong></li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลรายชื่อตามกลุ่มเป้าหมาย
+        const group2Names = `รองศาสตราจารย์ ดร.ชนัตถ์ พูนเดช\nรองศาสตราจารย์ ดร.ธนิตา เลิศพรกุลรัตน์\nอาจารย์ ดร.สุทธิพงศ์ วรอุไร\nผู้ช่วยศาสตราจารย์ ดร.สุพัตรา อารีกิจ\nอาจารย์ ดร.อรรคพล วณิกสัมบัน\nรองศาสตราจารย์ ดร.กมลวรรณ คารมปราชญ์ คล้ายแก้ว\nผู้ช่วยศาสตราจารย์ ดร.สุนทรี สกุลพราหมณ์\nผู้ช่วยศาสตราจารย์ ดร.ชุติกร นพรัตน์\nผู้ช่วยศาสตราจารย์ ดร.กันต์กนิษฐ รัตนธนาวรรณ\nนางสาวประพาฬรัตน์ ยงมานิตชัย\nรองศาสตราจารย์ ดร.กาญจนา ต้นโพธิ์\nรองศาสตราจารย์ ดร.ธงชัย แก้วพินิจ\nรองศาสตราจารย์ ดร.วิชุดา สาธิตพร\nผู้ช่วยศาสตราจารย์ ดร.จิตสุภา กิติผดุง\nผู้ช่วยศาสตราจารย์ ดร.พัชรี ปรีดาสุริยะชัย\nผู้ช่วยศาสตราจารย์ ดร.สิริรัตน์ จรรยารัตน์\nอาจารย์ ดร.เก ประเสริฐสังข์\nอาจารย์ ดร.ขวัญคนิฐ แซ่อึ้ง\nอาจารย์ ดร.ชวินทร์ ชูกุศล\nอาจารย์ ดร.ชุติมา ศรีสุข\nอาจารย์ ดร.ฐิญาณา สุภัทรชยาภูมิ\nอาจารย์ ดร.ณภัทรรัตน์ ไชยอัครกัลป์\nอาจารย์ ดร.ณัชวดี จันทร์ฟอง\nอาจารย์ ดร.ทิพวรรณ เดชสงค์\nอาจารย์ ดร.ธรรมนูญ สะเทือนไพร\nอาจารย์ ดร.นันทพร ศรจิตติ\nอาจารย์ ดร.ปิยะ บูชา\nอาจารย์ ดร.เพ็ญวิษา วัฒนปรีชานนท์\nอาจารย์ ดร.ภานุวัฒน์ บุตรเรียง\nอาจารย์ ดร.มาลินี ลีโทชวลิต\nอาจารย์ ดร.เมทินี ทนงกิจ\nอาจารย์ ดร.รณยุทธ เอื้อไตรรัตน์\nอาจารย์ ดร.วรสรณ์ เนตรทิพย์\nอาจารย์ ดร.ศักดิพงศ์ พันธ์ไผ่\nอาจารย์ ดร.สราวุฒิ ตรีศรี\nอาจารย์อาจารีย์ ช่างประดับ`;
+
+        const group3Names = `นางสาวจาริณี มาเวหา\nนางสาวสุดฤทัย จันทร์แช่มช้อย\nนางสาวจินตนา โกมลกิตติกานต์\nนายสุเมธ โอสถานนท์\nนายกิตติ์ธนัตถ์ ยาไธสงกรณ์\nนางสาวเกษรา กิจจาชาญชัยกุล\nนายจุลดิศ สุรบถโสภณ\nนางจุฬาภรณ์ สมตน\nนายเจริญศักดิ์ ชินธกูลนิมิตร\nนางสาวชนมน ชูมาปาน\nนางสาวชุติกาญจน์ เหมวัน\nนางสาวณัฐวดี ไทยง้วน\nนางธัญพร ขุนเศรษฐี\nนางสาวปริยานุช ประเสริฐสิริกุล\nนางสาวพรพัชร์ รอดเงิน\nนางสาวพัชมณฑ์ ศุภฤทธิธำรง\nนางสาวมติมนต์ วงศ์กุลลักษณ์\nนางสาวยุวรัตน์ แตงน้อย\nนายวรวุฒิ สหะชัย\nนางสาวสาริสา เรืองศรี\nนางสาวสิริพันธุ์ พงศ์ประยูร\nนายเอกมงคล แก้วกล่ำ`;
+
+        const group1Names = group2Names + '\n' + group3Names;
+
+        let currentTab = 1;
+        let generatedPromptStr = "";
+
+        // กำหนดตัวเลขให้ Label กลุ่มต่างๆ
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('labelGroup1').innerText = `กลุ่มที่ 1: ทุกคนในสำนักฯ (${group1Names.split('\n').length} คน)`;
+            document.getElementById('labelGroup2').innerText = `กลุ่มที่ 2: เฉพาะสายวิชาการ (${group2Names.split('\n').length} คน)`;
+            document.getElementById('labelGroup3').innerText = `กลุ่มที่ 3: เฉพาะสายปฏิบัติการ (${group3Names.split('\n').length} คน)`;
+        });
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            const btn1 = document.getElementById('tabBtn1');
+            const btn2 = document.getElementById('tabBtn2');
+            const form1 = document.getElementById('form1Container');
+            const form2 = document.getElementById('form2Container');
+            const title = document.getElementById('formTitle');
+            const genBtn = document.getElementById('generateBtn');
+
+            // Reset UI State
+            clearPrompt();
+            hideError();
+
+            if (tabId === 1) {
+                // Styling Button 1 Active
+                btn1.className = "flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-blue-600 text-white shadow-md";
+                btn2.className = "flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+                
+                // Show Form 1
+                form1.classList.remove('hidden');
+                form2.classList.add('hidden');
+                title.innerText = 'ข้อมูลฟอร์มสำรวจการเข้าร่วม';
+                
+                // Style Gen Button
+                genBtn.className = "w-full mt-6 py-3 rounded-lg font-bold text-white shadow-md transition-all transform hover:scale-[1.02] bg-blue-600 hover:bg-blue-700";
+            } else {
+                // Styling Button 2 Active
+                btn2.className = "flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-emerald-600 text-white shadow-md";
+                btn1.className = "flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+                
+                // Show Form 2
+                form2.classList.remove('hidden');
+                form1.classList.add('hidden');
+                title.innerText = 'ข้อมูลฟอร์มความพึงพอใจ';
+                
+                // Style Gen Button
+                genBtn.className = "w-full mt-6 py-3 rounded-lg font-bold text-white shadow-md transition-all transform hover:scale-[1.02] bg-emerald-600 hover:bg-emerald-700";
+            }
+        }
+
+        function toggleCustomNames() {
+            const radios = document.getElementsByName('targetGroup');
+            let selectedValue = '1';
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    selectedValue = radios[i].value;
+                    break;
+                }
+            }
+            const customContainer = document.getElementById('customNamesContainer');
+            if (selectedValue === '4') {
+                customContainer.classList.remove('hidden');
+            } else {
+                customContainer.classList.add('hidden');
+            }
+        }
+
+        function showError(msg) {
+            const errBox = document.getElementById('errorMsg');
+            document.getElementById('errorText').innerText = msg;
+            errBox.classList.remove('hidden');
+            setTimeout(() => {
+                errBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.add('hidden');
+        }
+
+        function clearPrompt() {
+            generatedPromptStr = "";
+            document.getElementById('outputPrompt').value = "";
+            document.getElementById('outputPrompt').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+            
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.disabled = true;
+            copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-slate-700 text-slate-500 cursor-not-allowed";
+        }
+
+        function showPrompt(promptStr) {
+            generatedPromptStr = promptStr;
+            const output = document.getElementById('outputPrompt');
+            output.value = promptStr;
+            output.classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.disabled = false;
+            copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-white/10 text-white hover:bg-white/20";
+        }
+
+        function generatePrompt() {
+            hideError();
+            if (currentTab === 1) {
+                generatePrompt1();
+            } else {
+                generatePrompt2();
+            }
+        }
+
+        function generatePrompt1() {
+            const projName = document.getElementById('projectName1').value.trim();
+            const projDetails = document.getElementById('projectDetails1').value.trim();
+            
+            if (!projName) {
+                showError("กรุณาระบุชื่อโครงการสำหรับฟอร์มสำรวจคนเข้าร่วม");
+                return;
+            }
+
+            // Get target group
+            const radios = document.getElementsByName('targetGroup');
+            let targetGroup = '1';
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) { targetGroup = radios[i].value; break; }
+            }
+
+            let namesList = '';
+            if (targetGroup === '1') namesList = group1Names;
+            else if (targetGroup === '2') namesList = group2Names;
+            else if (targetGroup === '3') namesList = group3Names;
+            else namesList = document.getElementById('customNames').value.trim();
+
+            if (targetGroup === '4' && !namesList) {
+                showError("กรุณาระบุรายชื่อที่ต้องการกำหนดเอง");
+                return;
+            }
+
+            const prompt = `จงเขียน Google Apps Script เพื่อสร้าง Google Form สำหรับ "สำรวจการเข้าร่วมโครงการ" โดยมีรายละเอียดดังนี้
+
+ชื่อโครงการ: ${projName}
+รายละเอียดโครงการ: ${projDetails || '-'}
+
+คำสั่งสร้างคำถามใน Google Form:
+1. สร้างคำถามแบบ Dropdown (เลื่อนลง) ชื่อคำถาม "ชื่อ-นามสกุล" โดยกำหนดให้จำเป็นต้องตอบ (Required) และใส่ตัวเลือกเป็นรายชื่อดังต่อไปนี้:
+${namesList}
+
+2. สร้างคำถามแบบ Multiple Choice (หลายตัวเลือก) ชื่อคำถาม "ท่านสะดวกเข้าร่วมโครงการ ${projName} หรือไม่" โดยกำหนดให้จำเป็นต้องตอบ (Required) มีตัวเลือก 2 ข้อคือ:
+- สะดวกเข้าร่วม
+- ไม่สะดวกเข้าร่วม
+
+3. สร้างคำถามแบบ Paragraph (ย่อหน้า) ชื่อคำถาม "หากไม่สะดวกเข้าร่วม กรุณาระบุเหตุผล" (ไม่ต้องกำหนดเป็น Required เพื่อให้คนตอบเฉพาะคนที่ไม่สะดวก)
+
+ข้อกำหนดเพิ่มเติมของ Code:
+- กรุณาเขียน Code ให้สามารถ Copy ไปวางใน Apps Script แล้วกด Run ได้เลยทันที
+- ใส่คำสั่งให้ log URL ของฟอร์มที่สร้างเสร็จแล้วออกมาทาง Console ด้วย`;
+
+            showPrompt(prompt);
+        }
+
+        function generatePrompt2() {
+            const projName = document.getElementById('projectName2').value.trim();
+            const projDetails = document.getElementById('projectDetails2').value.trim();
+            
+            if (!projName) {
+                showError("กรุณาระบุชื่อโครงการสำหรับฟอร์มประเมินความพึงพอใจ");
+                return;
+            }
+
+            let evalItems = [];
+            if (document.getElementById('evalSpeaker').checked) evalItems.push("- วิทยากร");
+            if (document.getElementById('evalVenue').checked) evalItems.push("- สถานที่");
+            
+            const otherVal = document.getElementById('evalOther').value.trim();
+            if (otherVal) {
+                const others = otherVal.split(',').map(i => `- ${i.trim()}`).filter(i => i !== '-');
+                evalItems = [...evalItems, ...others];
+            }
+
+            if (evalItems.length === 0) {
+                showError("กรุณาเลือกรายการที่ต้องการประเมินอย่างน้อย 1 รายการ");
+                return;
+            }
+
+            const prompt = `จงเขียน Google Apps Script เพื่อสร้าง Google Form สำหรับ "สำรวจความพึงพอใจโครงการ" โดยมีรายละเอียดดังนี้
+
+ชื่อโครงการ: ${projName}
+รายละเอียดโครงการ: ${projDetails || '-'}
+
+คำสั่งสร้างคำถามใน Google Form:
+1. สร้างกลุ่มคำถามเพื่อประเมินความพึงพอใจในหัวข้อหลักๆ ดังต่อไปนี้:
+${evalItems.join('\n')}
+
+**สำคัญ:** สำหรับหัวข้อหลักแต่ละหัวข้อด้านบน ให้คุณ (AI) ช่วยคิดรายละเอียดข้อคำถามย่อยที่จะใช้ประเมินตามที่คุณคิดว่าเหมาะสม โดยต้องมี "ไม่ต่ำกว่า 4 ข้อย่อย" ต่อหนึ่งหัวข้อหลัก (เช่น ถ้าเป็นหัวข้อ "วิทยากร" อาจจะช่วยคิดข้อย่อยเป็น: ความรู้ความสามารถของวิทยากร, เทคนิคการถ่ายทอดเนื้อหา, การตอบข้อซักถาม, การบริหารเวลา เป็นต้น)
+
+2. สำหรับชุดคำถามย่อยในแต่ละหัวข้อหลักที่คุณคิดขึ้นมา ให้สร้างเป็นคำถามประเภท Grid หรือ Multiple Choice Grid (ตารางตัวเลือกหลายข้อ) 
+(โดยมีระดับคะแนนให้เลือก 5 ระดับ คือ 5=มากที่สุด, 4=มาก, 3=ปานกลาง, 2=น้อย, 1=น้อยที่สุด) และกำหนดให้จำเป็นต้องตอบ (Required) ทุกข้อย่อย
+
+3. สร้างคำถามแบบ Paragraph (ย่อหน้า) ชื่อคำถาม "ข้อเสนอแนะต่อโครงการ" (ไม่บังคับตอบ) ไว้ลำดับสุดท้าย
+
+ข้อกำหนดเพิ่มเติมของ Code:
+- กรุณาเขียน Code ให้สามารถ Copy ไปวางใน Apps Script แล้วกด Run ได้เลยทันที
+- ใส่คำสั่งให้ log URL ของฟอร์มที่สร้างเสร็จแล้วออกมาทาง Console ด้วย`;
+
+            showPrompt(prompt);
+        }
+
+        async function handleCopy() {
+            if (!generatedPromptStr) return;
+
+            const copyBtn = document.getElementById('copyBtn');
+            const copyIcon = document.getElementById('copyIcon');
+            const copyText = document.getElementById('copyText');
+
+            try {
+                await navigator.clipboard.writeText(generatedPromptStr);
+                successCopyState();
+            } catch (err) {
+                // Fallback
+                const textArea = document.createElement("textarea");
+                textArea.value = generatedPromptStr;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                successCopyState();
+            }
+
+            function successCopyState() {
+                copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-green-500 text-white";
+                copyIcon.className = "ph ph-check-circle";
+                copyText.innerText = "คัดลอกแล้ว!";
+
+                setTimeout(() => {
+                    copyBtn.className = "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors bg-white/10 text-white hover:bg-white/20";
+                    copyIcon.className = "ph ph-copy";
+                    copyText.innerText = "คัดลอก Prompt";
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
